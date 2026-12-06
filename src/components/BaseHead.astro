@@ -1,0 +1,49 @@
+---
+export interface Props {
+  title: string;
+  description: string;
+  image?: string;
+}
+
+const { title, description, image = '/avatar.svg' } = Astro.props;
+const canonicalURL = new URL(Astro.url.pathname, Astro.site || 'https://alberto.github.io');
+---
+
+<!-- Global Metadata -->
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<meta name="generator" content={Astro.generator} />
+
+<!-- Canonical URL -->
+<link rel="canonical" href={canonicalURL} />
+
+<!-- Primary Meta Tags -->
+<title>{title}</title>
+<meta name="title" content={title} />
+<meta name="description" content={description} />
+
+<!-- Open Graph / Facebook -->
+<meta property="og:type" content="website" />
+<meta property="og:url" content={Astro.url} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:image" content={new URL(image, Astro.url)} />
+
+<!-- RSS Feed Auto-discovery -->
+<link rel="alternate" type="application/rss+xml" title="Alberto Defendi's Blog" href="/rss.xml" />
+
+<!-- KaTeX CSS for build-time rendered LaTeX equations (Local, reliable, zero CDN blocking) -->
+<link rel="stylesheet" href="/katex/katex.min.css" />
+
+<!-- Inline script for zero-FOUC theme hydration (does not block or depend on external bundles) -->
+<script is:inline>
+  (function () {
+    try {
+      const storedTheme = localStorage.getItem('theme');
+      if (storedTheme === 'dark' || storedTheme === 'light') {
+        document.documentElement.setAttribute('data-theme', storedTheme);
+      }
+    } catch (e) {}
+  })();
+</script>

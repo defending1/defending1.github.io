@@ -1,0 +1,17 @@
+---
+import ThemeToggle from './ThemeToggle.astro';
+
+const currentPath = Astro.url.pathname;
+---
+
+<header class="site-header">
+  <div class="header-inner">
+    <a href="/" class="site-title">Alberto Defendi</a>
+    <nav class="main-nav" aria-label="Main Navigation">
+      <a href="/" class={currentPath === '/' ? 'active' : ''}>Home</a>
+      <a href="/blog" class={currentPath.startsWith('/blog') || currentPath.startsWith('/typst') ? 'active' : ''}>Blog</a>
+      <a href="/projects" class={currentPath.startsWith('/projects') ? 'active' : ''}>Projects</a>
+      <ThemeToggle />
+    </nav>
+  </div>
+</header>

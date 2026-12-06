@@ -1,0 +1,9 @@
+{
+  "title": "Astro Typst & LaTeX Engine",
+  "description": "Zero-JS SSG build integration compiling Markdown LaTeX equations and Typst documents into high-performance vector SVGs and PDFs.",
+  "url": "https://github.com/alberto",
+  "repo": "https://github.com/alberto",
+  "featured": true,
+  "order": 1,
+  "tags": ["Astro", "Typst", "KaTeX", "TypeScript"]
+}

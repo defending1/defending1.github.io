@@ -1,0 +1,112 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PostPreview from '../components/PostPreview.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import { getCollection } from 'astro:content';
+import { getAllTypstDocuments } from '../utils/typst';
+
+// Fetch markdown blog posts
+const mdPosts = await getCollection('blog', ({ data }) => !data.draft);
+
+// Fetch standalone typst documents
+const typstDocs = getAllTypstDocuments();
+
+// Merge and sort posts by date
+const allPosts = [
+  ...mdPosts.map((post) => ({
+    title: post.data.title,
+    url: `/blog/${post.id}`,
+    pubDate: post.data.pubDate,
+    description: post.data.description,
+    badge: post.data.tags.includes('LaTeX') ? 'LaTeX' : undefined,
+  })),
+  ...typstDocs.map((doc) => ({
+    title: doc.title,
+    url: `/typst/${doc.slug}`,
+    pubDate: doc.pubDate,
+    description: doc.description,
+    badge: 'Typst',
+  })),
+].sort((a, b) => b.pubDate.getTime() - a.pubDate.getTime());
+
+const recentPosts = allPosts.slice(0, 5);
+
+// Fetch featured projects
+const projects = await getCollection('projects');
+const featuredProjects = projects
+  .filter((p) => p.data.featured)
+  .sort((a, b) => a.data.order - b.data.order)
+  .slice(0, 3);
+---
+
+<BaseLayout>
+  <!-- Bio Section -->
+  <section class="bio-section">
+    <div class="bio-text">
+      <h1>Alberto Defendi</h1>
+      <p style="font-size: 1.05rem; color: var(--text-muted); margin-bottom: 1rem;">
+        Researcher, software developer, and writing enthusiast.
+      </p>
+      <p>
+        Welcome to my personal corner on the web. I explore software systems, mathematics, and computing.
+        This website is built with a minimalist, no-frills philosophy: fast, lightweight, and fully functional without JavaScript, supporting both LaTeX and Typst.
+      </p>
+    </div>
+    <img
+      src="/avatar.svg"
+      alt="Alberto Defendi"
+      class="bio-avatar"
+      width="160"
+      height="160"
+      loading="eager"
+    />
+  </section>
+
+  <!-- Recent Posts -->
+  <section style="margin-bottom: 3.5rem;">
+    <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 1rem;">
+      <h2>Recent Posts</h2>
+      <a href="/blog" style="font-size: 0.9rem;">View all posts →</a>
+    </div>
+
+    {recentPosts.length > 0 ? (
+      <ul class="item-list">
+        {recentPosts.map((post) => (
+          <PostPreview
+            title={post.title}
+            url={post.url}
+            pubDate={post.pubDate}
+            description={post.description}
+            badge={post.badge}
+          />
+        ))}
+      </ul>
+    ) : (
+      <p style="color: var(--text-muted);">No posts published yet.</p>
+    )}
+  </section>
+
+  <!-- Featured Projects -->
+  <section>
+    <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 1rem;">
+      <h2>Featured Projects</h2>
+      <a href="/projects" style="font-size: 0.9rem;">View all projects →</a>
+    </div>
+
+    {featuredProjects.length > 0 ? (
+      <div class="projects-grid">
+        {featuredProjects.map((p) => (
+          <ProjectCard
+            title={p.data.title}
+            description={p.data.description}
+            url={p.data.url}
+            repo={p.data.repo}
+            tags={p.data.tags}
+          />
+        ))}
+      </div>
+    ) : (
+      <p style="color: var(--text-muted);">No featured projects listed yet.</p>
+    )}
+  </section>
+</BaseLayout>

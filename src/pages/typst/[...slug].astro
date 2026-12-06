@@ -1,0 +1,39 @@
+---
+import BlogPost from '../../layouts/BlogPost.astro';
+import { getAllTypstDocuments, type TypstDocument } from '../../utils/typst';
+
+export function getStaticPaths() {
+  const docs = getAllTypstDocuments();
+  return docs.map((doc) => ({
+    params: { slug: doc.slug },
+    props: { doc },
+  }));
+}
+
+export interface Props {
+  doc: TypstDocument;
+}
+
+const { doc } = Astro.props;
+---
+
+<BlogPost
+  title={doc.title}
+  description={doc.description}
+  pubDate={doc.pubDate}
+  tags={doc.tags}
+  pdfUrl={doc.pdfUrl}
+>
+  <div class="typst-document-viewer">
+    {doc.pages.map((svgContent, index) => (
+      <div class="typst-page-card">
+        {doc.pages.length > 1 && (
+          <div style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.5rem; text-align: right;">
+            Page {index + 1} of {doc.pages.length}
+          </div>
+        )}
+        <div set:html={svgContent} />
+      </div>
+    ))}
+  </div>
+</BlogPost>

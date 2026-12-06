@@ -1,0 +1,28 @@
+---
+export interface Props {
+  title: string;
+  url: string;
+  pubDate: Date;
+  description?: string;
+  badge?: string;
+}
+
+const { title, url, pubDate, description, badge } = Astro.props;
+
+const formattedDate = new Intl.DateTimeFormat('en-US', {
+  year: 'numeric',
+  month: 'short',
+  day: '2-digit',
+}).format(pubDate);
+---
+
+<li class="item-row">
+  <div>
+    <a href={url} class="item-title">{title}</a>
+    {badge && <span class="tag-badge">{badge}</span>}
+    {description && <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 0.25rem; margin-bottom: 0;">{description}</p>}
+  </div>
+  <time class="item-meta" datetime={pubDate.toISOString()}>
+    {formattedDate}
+  </time>
+</li>
