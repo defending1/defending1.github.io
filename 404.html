@@ -1,0 +1,34 @@
+<!DOCTYPE html><html lang="en"> <head><!-- Global Metadata --><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><meta name="generator" content="Astro v5.18.2"><!-- Canonical URL --><link rel="canonical" href="https://alberto.github.io/404/"><!-- Primary Meta Tags --><title>404 - Page Not Found</title><meta name="title" content="404 - Page Not Found"><meta name="description" content="Personal website and blog of Alberto Defendi, featuring articles, projects, and math with LaTeX and Typst."><!-- Open Graph / Facebook --><meta property="og:type" content="website"><meta property="og:url" content="https://alberto.github.io/404/"><meta property="og:title" content="404 - Page Not Found"><meta property="og:description" content="Personal website and blog of Alberto Defendi, featuring articles, projects, and math with LaTeX and Typst."><meta property="og:image" content="https://alberto.github.io/avatar.svg"><!-- RSS Feed Auto-discovery --><link rel="alternate" type="application/rss+xml" title="Alberto Defendi's Blog" href="/rss.xml"><!-- KaTeX CSS for build-time rendered LaTeX equations (Local, reliable, zero CDN blocking) --><link rel="stylesheet" href="/katex/katex.min.css"><!-- Inline script for zero-FOUC theme hydration (does not block or depend on external bundles) --><script>
+  (function () {
+    try {
+      const storedTheme = localStorage.getItem('theme');
+      if (storedTheme === 'dark' || storedTheme === 'light') {
+        document.documentElement.setAttribute('data-theme', storedTheme);
+      }
+    } catch (e) {}
+  })();
+</script><link rel="stylesheet" href="/_astro/_slug_.D55TwTdz.css"></head> <body> <div class="site-container"> <header class="site-header"> <div class="header-inner"> <a href="/" class="site-title">Alberto Defendi</a> <nav class="main-nav" aria-label="Main Navigation"> <a href="/" class>Home</a> <a href="/blog" class>Blog</a> <a href="/projects" class>Projects</a> <button id="theme-toggle" class="theme-toggle-btn" type="button" aria-label="Toggle light and dark theme"> <span class="theme-icon" aria-hidden="true">◐</span> <span class="theme-label">Theme</span> </button> <script>
+  (function () {
+    const btn = document.getElementById('theme-toggle');
+    if (!btn) return;
+
+    function getActiveTheme() {
+      const explicit = document.documentElement.getAttribute('data-theme');
+      if (explicit === 'dark' || explicit === 'light') return explicit;
+      return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    }
+
+    btn.addEventListener('click', function () {
+      const current = getActiveTheme();
+      const next = current === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      try {
+        localStorage.setItem('theme', next);
+      } catch (e) {}
+    });
+  })();
+</script> </nav> </div> </header> <main id="main-content">  <div style="text-align: center; padding: 4rem 1rem;"> <h1 style="font-size: 3rem; margin-bottom: 0.5rem;">404</h1> <p style="color: var(--text-muted); margin-bottom: 2rem;">
+The page you are looking for does not exist or has been moved.
+</p> <a href="/" style="text-decoration: underline;">← Return to Home</a> </div>  </main> <footer class="site-footer"> <div class="footer-inner"> <div>
+© 2026 Alberto Defendi. Built with <a href="https://astro.build" target="_blank" rel="noopener">Astro</a>.
+</div> <div class="footer-links"> <a href="https://github.com/defending1" target="_blank" rel="noopener noreferrer">GitHub</a> <a>adefendi[at]uni-muenster.de</a> <a href="/rss.xml">RSS</a> </div> </div> </footer> </div> </body></html>

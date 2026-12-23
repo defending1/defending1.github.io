@@ -1,0 +1,92 @@
+<!DOCTYPE html><html lang="en"> <head><!-- Global Metadata --><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><meta name="generator" content="Astro v5.18.2"><!-- Canonical URL --><link rel="canonical" href="https://alberto.github.io/blog/faer-dgemm/"><!-- Primary Meta Tags --><title>Matrix multiplication in Rust: faer vs. MKL dgemm - Alberto Defendi</title><meta name="title" content="Matrix multiplication in Rust: faer vs. MKL dgemm - Alberto Defendi"><meta name="description" content><!-- Open Graph / Facebook --><meta property="og:type" content="website"><meta property="og:url" content="https://alberto.github.io/blog/faer-dgemm/"><meta property="og:title" content="Matrix multiplication in Rust: faer vs. MKL dgemm - Alberto Defendi"><meta property="og:description" content><meta property="og:image" content="https://alberto.github.io/avatar.svg"><!-- RSS Feed Auto-discovery --><link rel="alternate" type="application/rss+xml" title="Alberto Defendi's Blog" href="/rss.xml"><!-- KaTeX CSS for build-time rendered LaTeX equations (Local, reliable, zero CDN blocking) --><link rel="stylesheet" href="/katex/katex.min.css"><!-- Inline script for zero-FOUC theme hydration (does not block or depend on external bundles) --><script>
+  (function () {
+    try {
+      const storedTheme = localStorage.getItem('theme');
+      if (storedTheme === 'dark' || storedTheme === 'light') {
+        document.documentElement.setAttribute('data-theme', storedTheme);
+      }
+    } catch (e) {}
+  })();
+</script><link rel="stylesheet" href="/_astro/_slug_.D55TwTdz.css"></head> <body> <div class="site-container"> <header class="site-header"> <div class="header-inner"> <a href="/" class="site-title">Alberto Defendi</a> <nav class="main-nav" aria-label="Main Navigation"> <a href="/" class>Home</a> <a href="/blog" class="active">Blog</a> <a href="/projects" class>Projects</a> <button id="theme-toggle" class="theme-toggle-btn" type="button" aria-label="Toggle light and dark theme"> <span class="theme-icon" aria-hidden="true">◐</span> <span class="theme-label">Theme</span> </button> <script>
+  (function () {
+    const btn = document.getElementById('theme-toggle');
+    if (!btn) return;
+
+    function getActiveTheme() {
+      const explicit = document.documentElement.getAttribute('data-theme');
+      if (explicit === 'dark' || explicit === 'light') return explicit;
+      return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    }
+
+    btn.addEventListener('click', function () {
+      const current = getActiveTheme();
+      const next = current === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      try {
+        localStorage.setItem('theme', next);
+      } catch (e) {}
+    });
+  })();
+</script> </nav> </div> </header> <main id="main-content">  <article> <div style="margin-bottom: 2rem;"> <a href="/blog" style="font-size: 0.9rem; color: var(--text-muted); text-decoration: none;">
+← Back to all posts
+</a> <h1 style="margin-top: 1rem; margin-bottom: 0.5rem;">Matrix multiplication in Rust: faer vs. MKL dgemm</h1> <div style="display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap; color: var(--text-muted); font-size: 0.9rem;"> <time datetime="2026-12-21T00:00:00.000Z">December 21, 2026</time>  <div style="display: flex; gap: 0.35rem;"> <span class="tag-badge" style="margin-left: 0;">HPC</span><span class="tag-badge" style="margin-left: 0;">Matrix Multiplication</span><span class="tag-badge" style="margin-left: 0;">Scientific Computing</span><span class="tag-badge" style="margin-left: 0;">Linear Algebra</span> </div>  </div> </div> <div class="prose-content">  <p>How does a native Rust matrix multiplication routine compare with an optimized
+vendor library? In our <a href="https://github.com/defending1/fast-matmul">fast-matmul</a>
+project, we compare faer’s <code>matmul</code> with Intel MKL’s <code>dgemm</code>, called from Rust
+through a foreign function interface (FFI). We benchmark both routines on their
+own and then use them as the base case for the same implementation of Strassen’s
+algorithm, following Benson and Ballard’s framework [1].</p>
+<p>We ran the benchmarks on an AMD EPYC 7763 server, multiplying random
+<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>×</mo><mi>N</mi></mrow><annotation encoding="application/x-tex">N \times N</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">N</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">N</span></span></span></span> matrices in double precision up to <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>=</mo><mn>65,536</mn></mrow><annotation encoding="application/x-tex">N = 65{,}536</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">N</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">65</span><span class="mord"><span class="mpunct">,</span></span><span class="mord">536</span></span></span></span>. We used faer
+<code>0.24</code> [2] with the <code>rand</code> and <code>nightly</code> features enabled, and the Rust
+toolchain <code>nightly-2026-06-23</code>, as recorded in the report. MKL’s <code>dgemm</code> [3] was
+provided by the cluster’s <code>intel-oneapi-mkl</code> module; the report does not specify
+the MKL version.</p>
+<h2 id="comparing-the-two-gemm-routines">Comparing the two GEMM routines</h2>
+<p>In sequential execution, faer reaches high throughput at smaller matrix sizes,
+but MKL leads at the largest size tested. At <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>=</mo><mn>65,536</mn></mrow><annotation encoding="application/x-tex">N = 65{,}536</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">N</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">65</span><span class="mord"><span class="mpunct">,</span></span><span class="mord">536</span></span></span></span>, MKL achieves
+<strong>45.48 effective GFLOPS</strong>, compared with <strong>40.05</strong> for faer. We use <em>effective
+GFLOPS</em> throughout: we divide the classical operation count, <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><msup><mi>N</mi><mn>3</mn></msup><mo>−</mo><msup><mi>N</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">2N^3 - N^2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8974em;vertical-align:-0.0833em;"></span><span class="mord">2</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.109em;">N</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">3</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.109em;">N</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span></span></span></span>, by
+the measured runtime in seconds and by <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>10</mn><mn>9</mn></msup></mrow><annotation encoding="application/x-tex">10^9</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord">1</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">9</span></span></span></span></span></span></span></span></span></span></span>. This gives us a common scale even
+when Strassen performs fewer operations.</p>
+<p>With 16 threads, the ranking depends on the matrix size. At <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>=</mo><mn>2,048</mn></mrow><annotation encoding="application/x-tex">N = 2{,}048</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">N</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">2</span><span class="mord"><span class="mpunct">,</span></span><span class="mord">048</span></span></span></span>, faer
+achieves <strong>21.24 effective GFLOPS per core</strong>, compared with <strong>14.32</strong> for MKL.
+Faer peaks at <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>=</mo><mn>4,096</mn></mrow><annotation encoding="application/x-tex">N = 4{,}096</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">N</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">4</span><span class="mord"><span class="mpunct">,</span></span><span class="mord">096</span></span></span></span>, but MKL overtakes it at <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>=</mo><mn>8,192</mn></mrow><annotation encoding="application/x-tex">N = 8{,}192</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">N</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">8</span><span class="mord"><span class="mpunct">,</span></span><span class="mord">192</span></span></span></span>. At the
+largest size, MKL sustains <strong>18.84 effective GFLOPS per core</strong>, compared with
+<strong>13.62</strong> for faer.</p>
+<!-- Insert Figure 2 from the report: Sequential and parallel performance of MKL dgemm and faer. -->
+<h2 id="what-changes-with-strassen">What changes with Strassen?</h2>
+<p>Strassen replaces eight block multiplications with seven at each recursive step,
+at the expense of more matrix additions. We stop the recursion before the blocks
+get too small and hand the remaining products to MKL or faer. The question is
+whether the multiplications we save offset the cost of the extra additions and
+allocations.</p>
+<p>In our tests, Strassen starts to improve on standalone GEMM around <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>=</mo><mn>8,192</mn></mrow><annotation encoding="application/x-tex">N = 8{,}192</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">N</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">8</span><span class="mord"><span class="mpunct">,</span></span><span class="mord">192</span></span></span></span>
+in sequential execution and around <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>=</mo><mn>32,768</mn></mrow><annotation encoding="application/x-tex">N = 32{,}768</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">N</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">32</span><span class="mord"><span class="mpunct">,</span></span><span class="mord">768</span></span></span></span> in parallel. At
+<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>=</mo><mn>65,536</mn></mrow><annotation encoding="application/x-tex">N = 65{,}536</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">N</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">65</span><span class="mord"><span class="mpunct">,</span></span><span class="mord">536</span></span></span></span>, two levels of sequential recursion improve throughput by about
+<strong>28%</strong> with either backend. With three levels of parallel recursion and
+breadth-first scheduling, throughput increases by about <strong>41%</strong> over standalone
+MKL and <strong>75%</strong> over standalone faer. Faer gains more relative to its own
+baseline, but MKL still gives the higher absolute throughput: <strong>26.48</strong> versus
+<strong>23.87 effective GFLOPS per core</strong>.</p>
+<!-- Insert Figure 4 from the report: Parallel Strassen with each backend compared with its standalone GEMM. -->
+<p>For a Rust project, faer is worth benchmarking before taking on the linking work
+of MKL. In our tests it was easier to integrate and faster at some intermediate
+sizes, while MKL had the edge on the largest matrices. With Strassen, the
+backend is only part of the decision: when we stop recursing and how we schedule
+the subproblems also affect the result.</p>
+<p><a href="FULL_REPORT_URL">Read the full project report</a> ·
+<a href="https://github.com/defending1/fast-matmul">Source code and benchmarks</a></p>
+<h2 id="acknowledgments">Acknowledgments</h2>
+<p>The computations were carried out during a semester project supervised by
+<a href="https://web.dm.unipi.it/robol/">Prof. Leonardo Robol</a>. We thank the Department
+of Mathematics at the University of Pisa for providing access to its
+<a href="https://www.dm.unipi.it/risorse-informatiche/risorse-informatiche-del-dipartimento/cluster-di-calcolo-scientifico/">HPC cluster</a>.</p>
+<h2 id="references">References</h2>
+<ol>
+<li>Austin R. Benson and Grey Ballard. “A Framework for Practical Parallel Fast
+Matrix Multiplication.” <em>PPoPP</em>, 2015, pp. 42–53.</li>
+<li><a href="https://docs.rs/faer/0.24/faer/">faer: linear algebra in Rust</a>.</li>
+<li><a href="https://www.intel.com/content/www/us/en/docs/onemkl/developer-reference-c/2025-0/cblas-gemm-001.html">Intel oneAPI Math Kernel Library: <code>cblas_dgemm</code></a>.</li>
+</ol>  </div> </article>  </main> <footer class="site-footer"> <div class="footer-inner"> <div>
+© 2026 Alberto Defendi. Built with <a href="https://astro.build" target="_blank" rel="noopener">Astro</a>.
+</div> <div class="footer-links"> <a href="https://github.com/defending1" target="_blank" rel="noopener noreferrer">GitHub</a> <a>adefendi[at]uni-muenster.de</a> <a href="/rss.xml">RSS</a> </div> </div> </footer> </div> </body></html>

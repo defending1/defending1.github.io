@@ -1,0 +1,34 @@
+<!DOCTYPE html><html lang="en"> <head><!-- Global Metadata --><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><meta name="generator" content="Astro v5.18.2"><!-- Canonical URL --><link rel="canonical" href="https://alberto.github.io/blog/"><!-- Primary Meta Tags --><title>Blog - Alberto Defendi</title><meta name="title" content="Blog - Alberto Defendi"><meta name="description" content="Essays, technical notes, and mathematical explorations by Alberto Defendi."><!-- Open Graph / Facebook --><meta property="og:type" content="website"><meta property="og:url" content="https://alberto.github.io/blog/"><meta property="og:title" content="Blog - Alberto Defendi"><meta property="og:description" content="Essays, technical notes, and mathematical explorations by Alberto Defendi."><meta property="og:image" content="https://alberto.github.io/avatar.svg"><!-- RSS Feed Auto-discovery --><link rel="alternate" type="application/rss+xml" title="Alberto Defendi's Blog" href="/rss.xml"><!-- KaTeX CSS for build-time rendered LaTeX equations (Local, reliable, zero CDN blocking) --><link rel="stylesheet" href="/katex/katex.min.css"><!-- Inline script for zero-FOUC theme hydration (does not block or depend on external bundles) --><script>
+  (function () {
+    try {
+      const storedTheme = localStorage.getItem('theme');
+      if (storedTheme === 'dark' || storedTheme === 'light') {
+        document.documentElement.setAttribute('data-theme', storedTheme);
+      }
+    } catch (e) {}
+  })();
+</script><link rel="stylesheet" href="/_astro/_slug_.D55TwTdz.css"></head> <body> <div class="site-container"> <header class="site-header"> <div class="header-inner"> <a href="/" class="site-title">Alberto Defendi</a> <nav class="main-nav" aria-label="Main Navigation"> <a href="/" class>Home</a> <a href="/blog" class="active">Blog</a> <a href="/projects" class>Projects</a> <button id="theme-toggle" class="theme-toggle-btn" type="button" aria-label="Toggle light and dark theme"> <span class="theme-icon" aria-hidden="true">◐</span> <span class="theme-label">Theme</span> </button> <script>
+  (function () {
+    const btn = document.getElementById('theme-toggle');
+    if (!btn) return;
+
+    function getActiveTheme() {
+      const explicit = document.documentElement.getAttribute('data-theme');
+      if (explicit === 'dark' || explicit === 'light') return explicit;
+      return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    }
+
+    btn.addEventListener('click', function () {
+      const current = getActiveTheme();
+      const next = current === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      try {
+        localStorage.setItem('theme', next);
+      } catch (e) {}
+    });
+  })();
+</script> </nav> </div> </header> <main id="main-content">  <h1>Writing</h1> <p style="color: var(--text-muted); margin-bottom: 2rem;">
+Thoughts on software engineering, algorithms, and mathematics.
+</p> <ul class="item-list"> <li class="item-row"> <div> <a href="/blog/faer-dgemm" class="item-title">Matrix multiplication in Rust: faer vs. MKL dgemm</a>   </div> <time class="item-meta" datetime="2026-12-21T00:00:00.000Z"> Dec 21, 2026 </time> </li><li class="item-row"> <div> <a href="/blog/linking-algebraic-computational-tensors" class="item-title">Linking Algebraic Tensors and Computational Tensors</a>  <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 0.25rem; margin-bottom: 0;">How bases turn tensors into arrays, how unfoldings group their factors, and why contraction becomes matrix multiplication.</p> </div> <time class="item-meta" datetime="2026-12-21T00:00:00.000Z"> Dec 21, 2026 </time> </li><li class="item-row"> <div> <a href="/blog/signal-processing-krylov" class="item-title">Accelerated Filtering on Graphs using the Lanczos Method</a>  <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 0.25rem; margin-bottom: 0;">An expositive overview of Krylov subspace methods for fast graph signal filtering in Python, comparing orthogonalization strategies, stopping criteria, and runtime scaling.</p> </div> <time class="item-meta" datetime="2026-10-25T00:00:00.000Z"> Oct 25, 2026 </time> </li> </ul> </main> <footer class="site-footer"> <div class="footer-inner"> <div>
+© 2026 Alberto Defendi. Built with <a href="https://astro.build" target="_blank" rel="noopener">Astro</a>.
+</div> <div class="footer-links"> <a href="https://github.com/defending1" target="_blank" rel="noopener noreferrer">GitHub</a> <a>adefendi[at]uni-muenster.de</a> <a href="/rss.xml">RSS</a> </div> </div> </footer> </div> </body></html>
