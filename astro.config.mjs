@@ -7,7 +7,7 @@ import remarkTypst from './src/plugins/remark-typst.mjs';
 // https://astro.build/config
 export default defineConfig({
   output: 'static',
-  site: 'https://alberto.github.io',
+  site: 'https://defending1.github.io',
   base: '/',
   integrations: [mdx()],
   markdown: {
