@@ -6,7 +6,10 @@ const currentPath = Astro.url.pathname;
 
 <header class="site-header">
   <div class="header-inner">
-    <a href="/" class="site-title">Alberto Defendi</a>
+    <a href="/" class="site-title">
+      <img src="/def-logo.svg" alt="" class="site-logo" width="26" height="26" loading="eager" />
+      Alberto Defendi
+    </a>
     <nav class="main-nav" aria-label="Main Navigation">
       <a href="/" class={currentPath === '/' ? 'active' : ''}>Home</a>
       <a href="/blog" class={currentPath.startsWith('/blog') || currentPath.startsWith('/typst') ? 'active' : ''}>Blog</a>
