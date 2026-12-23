@@ -1,0 +1,8 @@
+{
+  "title": "AFGL — Accelerated Filtering on Graphs",
+  "description": "Accelerated Filtering on Graphs using the Lanczos method: Python implementations of Lanczos and Arnoldi graph Laplacian filters, orthogonalization strategies, and benchmark plots.",
+  "repo": "https://github.com/defending1/afgl",
+  "featured": true,
+  "order": 3,
+  "tags": ["Python", "Numerical Linear Algebra", "Graph Signal Processing", "Krylov Methods"]
+}

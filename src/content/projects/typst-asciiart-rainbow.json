@@ -1,0 +1,8 @@
+{
+  "title": "Typst 3D Rainbow ASCII-Art",
+  "description": "Render any text as shaded 3D rainbow voxel ASCII-art typography using Typst and CeTZ.",
+  "repo": "https://github.com/defending1/typst-asciiart-rainbow",
+  "featured": true,
+  "order": 4,
+  "tags": ["Typst", "CeTZ", "Typography", "Graphics"]
+}

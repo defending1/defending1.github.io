@@ -1,0 +1,10 @@
+{
+  "title": "Crespi — Crespi d'Adda Virtual Tour",
+  "description": "An interactive 3D web experience of the Crespi d'Adda workers' village, a UNESCO World Heritage site: explore 3D monument models and 360-degree views with React and Three.js.",
+  "url": "https://visionn.github.io/crespi/",
+  "urlLabel": "Visit ↗",
+  "repo": "https://github.com/visionn/crespi",
+  "featured": true,
+  "order": 5,
+  "tags": ["React", "Three.js", "WebGL", "Virtual Tour"]
+}

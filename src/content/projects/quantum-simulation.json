@@ -1,9 +1,0 @@
-{
-  "title": "Quantum Wave Simulation",
-  "description": "Numerical solver for the 1D and 2D time-dependent Schrödinger equation with interactive wave packet dispersion visualization.",
-  "url": "https://github.com/alberto",
-  "repo": "https://github.com/alberto",
-  "featured": true,
-  "order": 3,
-  "tags": ["Physics", "Simulation", "Numerics"]
-}

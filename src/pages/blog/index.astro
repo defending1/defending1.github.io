@@ -13,44 +13,44 @@ const typstDocs = getAllTypstDocuments();
 // Merge and sort posts by date
 const allPosts = [
   ...mdPosts.map((post) => ({
-    title: post.data.title,
-    url: `/blog/${post.id}`,
-    pubDate: post.data.pubDate,
-    description: post.data.description,
-    badge: post.data.tags.includes('LaTeX') ? 'LaTeX' : undefined,
-  })),
+title: post.data.title,
+url: `/blog/${post.id}`,
+pubDate: post.data.pubDate,
+description: post.data.description,
+badge: post.data.tags.includes('LaTeX') ? 'LaTeX' : undefined,
+})),
   ...typstDocs.map((doc) => ({
-    title: doc.title,
-    url: `/typst/${doc.slug}`,
-    pubDate: doc.pubDate,
-    description: doc.description,
-    badge: 'Typst',
-  })),
+title: doc.title,
+url: `/typst/${doc.slug}`,
+pubDate: doc.pubDate,
+description: doc.description,
+badge: 'Typst',
+})),
 ].sort((a, b) => b.pubDate.getTime() - a.pubDate.getTime());
 ---
 
 <BaseLayout
-  title="Blog - Alberto Defendi"
-  description="Essays, technical notes, and mathematical explorations by Alberto Defendi."
+title="Blog - Alberto Defendi"
+description="Essays, technical notes, and mathematical explorations by Alberto Defendi."
 >
-  <h1>Writing</h1>
-  <p style="color: var(--text-muted); margin-bottom: 2rem;">
-    Thoughts on software engineering, algorithms, and mathematics, written in Markdown, LaTeX, and Typst.
-  </p>
+<h1>Writing</h1>
+<p style="color: var(--text-muted); margin-bottom: 2rem;">
+Thoughts on software engineering, algorithms, and mathematics.
+</p>
 
-  {allPosts.length > 0 ? (
+{allPosts.length > 0 ? (
     <ul class="item-list">
-      {allPosts.map((post) => (
-        <PostPreview
+    {allPosts.map((post) => (
+          <PostPreview
           title={post.title}
           url={post.url}
           pubDate={post.pubDate}
           description={post.description}
           badge={post.badge}
-        />
-      ))}
+          />
+          ))}
     </ul>
-  ) : (
-    <p style="color: var(--text-muted);">No posts available yet.</p>
-  )}
-</BaseLayout>
+    ) : (
+      <p style="color: var(--text-muted);">No posts available yet.</p>
+      )}
+    </BaseLayout>

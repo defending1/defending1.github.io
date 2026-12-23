@@ -1,0 +1,8 @@
+{
+  "title": "Fast Matrix Multiplication in Rust",
+  "description": "Implementation and benchmarking of Strassen and fast matrix multiplication algorithms in Rust (with faer), compared against C++ and Intel MKL DGEMM.",
+  "repo": "https://github.com/defending1/fast-matmul",
+  "featured": true,
+  "order": 2,
+  "tags": ["Rust", "Linear Algebra", "HPC", "Benchmarks"]
+}

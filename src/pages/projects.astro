@@ -9,11 +9,11 @@ const sortedProjects = projects.sort((a, b) => a.data.order - b.data.order);
 
 <BaseLayout
   title="Projects - Alberto Defendi"
-  description="Selected software projects, libraries, and tools built by Alberto Defendi."
+  description="Selected software projects, libraries, tools, and theses by Alberto Defendi."
 >
   <h1>Projects</h1>
   <p style="color: var(--text-muted); margin-bottom: 2rem;">
-    A collection of open-source tools, experiments, and technical projects.
+    A collection of software projects, experiments, and technical tools — plus my thesis.
   </p>
 
   {sortedProjects.length > 0 ? (
@@ -22,7 +22,11 @@ const sortedProjects = projects.sort((a, b) => a.data.order - b.data.order);
         <ProjectCard
           title={p.data.title}
           description={p.data.description}
+          kind={p.data.kind}
+          image={p.data.image}
           url={p.data.url}
+          urlLabel={p.data.urlLabel}
+          slides={p.data.slides}
           repo={p.data.repo}
           tags={p.data.tags}
         />

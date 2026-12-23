@@ -18,7 +18,11 @@ const projects = defineCollection({
   schema: z.object({
     title: z.string(),
     description: z.string(),
+    kind: z.enum(['project', 'thesis']).default('project'),
+    image: z.string().optional(),
     url: z.string().optional(),
+    urlLabel: z.string().optional(),
+    slides: z.string().optional(),
     repo: z.string().optional(),
     featured: z.boolean().default(false),
     tags: z.array(z.string()).default([]),

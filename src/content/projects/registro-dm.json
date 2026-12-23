@@ -1,0 +1,10 @@
+{
+  "title": "Registro DM",
+  "description": "Lessons and course registers for the Department of Mathematics at the University of Pisa: a web app to browse courses, lessons, and class schedules.",
+  "url": "https://registro.phc.dm.unipi.it/",
+  "urlLabel": "Visit ↗",
+  "repo": "https://git.phc.dm.unipi.it/phc/registro-dm",
+  "featured": true,
+  "order": 6,
+  "tags": ["Web App", "University of Pisa", "Schedules"]
+}

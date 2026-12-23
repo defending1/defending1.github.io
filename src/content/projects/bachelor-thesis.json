@@ -1,0 +1,12 @@
+{
+  "title": "Bachelor Thesis: Tensor CP Decomposition & Matrix Multiplication",
+  "kind": "thesis",
+  "description": "Tensor CP decomposition and the complexity of matrix multiplication, covering Kruskal's uniqueness theorem, fast bilinear algorithms, and applications in spectroscopy and signal separation.",
+  "url": "https://github.com/defending1/bachelor-thesis/blob/master/Thesis.pdf",
+  "urlLabel": "PDF ↗",
+  "slides": "https://github.com/defending1/bachelor-thesis/blob/master/slides/defendi-alberto-slides.pdf",
+  "repo": "https://github.com/defending1/bachelor-thesis",
+  "featured": true,
+  "order": 1,
+  "tags": ["Tensors", "Linear Algebra", "Complexity", "LaTeX"]
+}

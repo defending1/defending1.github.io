@@ -1,18 +1,11 @@
-Make simple and minimalistic website for personal page. No frills design. Very
-simple typography.
+Add these projects, remove placeholders ones:
 
-Front page: My name and photo and brief description of myself.
-
-- Featured projects
-- Recent posts
-
-Website for now should have both ligh and dark theme and for now it will mostly
-be a blog.
-
-Tech:
-
-- Astrojs supporting both latex and typst rendering.
-- Website should be optimized for low-end devices and work also when js is
-  turned off.
-- Website will be hosted on git repo as static website
-- Both light and dark theme selector by switcher (default to system)
+- https://github.com/defending1/typst-asciiart-rainbow: Render any text as
+  shaded 3D rainbow voxel ASCII-art typography using Typst and CeTZ.
+- https://github.com/defending1/afgl: Accelerated Filtering on Graphs using the
+  Lanczos method
+- https://github.com/defending1/fast-matmul
+- bachelor thesis: Tensor CP decomposition and the complexity of matrix
+  multiplication pdf:
+  https://github.com/defending1/bachelor-thesis/blob/master/Thesis.pdf slides:
+  https://github.com/defending1/bachelor-thesis/blob/master/slides/defendi-alberto-slides.pdf

@@ -1,9 +1,0 @@
-{
-  "title": "Minimalist Web Core",
-  "description": "A zero-dependency, ultra-lightweight design framework optimized for low-end hardware, accessible contrast, and no-JS fallback.",
-  "url": "https://github.com/alberto",
-  "repo": "https://github.com/alberto",
-  "featured": true,
-  "order": 2,
-  "tags": ["CSS", "Accessibility", "Performance"]
-}

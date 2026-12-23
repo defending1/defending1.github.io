@@ -3,20 +3,39 @@ export interface Props {
   title: string;
   description: string;
   url?: string;
+  urlLabel?: string;
+  slides?: string;
   repo?: string;
   tags?: string[];
+  kind?: 'project' | 'thesis';
+  image?: string;
 }
 
-const { title, description, url, repo, tags = [] } = Astro.props;
+const { title, description, url, urlLabel, slides, repo, tags = [], kind = 'project', image } = Astro.props;
+const titleHref = url ?? repo;
+const isThesis = kind === 'thesis';
+// Local image paths are served under the site base (e.g. /new-website/), so prefix
+// them with BASE_URL. Absolute URLs are left untouched.
+const imageSrc = image
+  ? (image.startsWith('http') || image.startsWith('//')
+      ? image
+      : `${import.meta.env.BASE_URL}${image.replace(/^\//, '')}`)
+  : undefined;
 ---
 
-<div class="project-card">
+<div class={`project-card${isThesis ? ' project-card--thesis' : ''}`}>
+  {imageSrc && (
+    <div class="project-card-image">
+      <img src={imageSrc} alt={`${title} preview`} loading="lazy" />
+    </div>
+  )}
   <h3>
-    {url ? (
-      <a href={url} target="_blank" rel="noopener noreferrer">{title}</a>
+    {titleHref ? (
+      <a href={titleHref} target="_blank" rel="noopener noreferrer">{title}</a>
     ) : (
       title
     )}
+    {isThesis && <span class="project-kind-badge">Thesis</span>}
   </h3>
   <p>{description}</p>
   <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; font-size: 0.85rem;">
@@ -33,7 +52,12 @@ const { title, description, url, repo, tags = [] } = Astro.props;
       )}
       {url && (
         <a href={url} target="_blank" rel="noopener noreferrer" style="color: var(--text-muted);">
-          Visit ↗
+          {urlLabel ?? 'Visit ↗'}
+        </a>
+      )}
+      {slides && (
+        <a href={slides} target="_blank" rel="noopener noreferrer" style="color: var(--text-muted);">
+          Slides ↗
         </a>
       )}
     </div>

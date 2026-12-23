@@ -8,6 +8,7 @@ import remarkTypst from './src/plugins/remark-typst.mjs';
 export default defineConfig({
   output: 'static',
   site: 'https://alberto.github.io',
+  base: '/',
   integrations: [mdx()],
   markdown: {
     remarkPlugins: [remarkMath, remarkTypst],
