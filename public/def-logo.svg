@@ -29,7 +29,7 @@
     <path
        id="path1"
        d="m 0,0 c 0,-552.285 -447.715,-1000 -1000,-1000 -552.285,0 -1000,447.715 -1000,1000 0,552.285 447.715,1000 1000,1000 C -447.715,1000 0,552.285 0,0"
-       style="fill:#ff6600;fill-opacity:1;fill-rule:nonzero;stroke:none"
+       style="fill:#ff7f2a;fill-opacity:1;fill-rule:nonzero;stroke:none"
        transform="matrix(1.3333333,0,0,-1.3333333,2666.6667,1333.3333)"
        clip-path="url(#clipPath2)" />
     <path
