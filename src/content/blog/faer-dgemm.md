@@ -1,6 +1,6 @@
 ---
 title: "Matrix multiplication in Rust: faer vs. MKL dgemm"
-description: ""
+description: "A benchmark of faer's matmul against Intel MKL dgemm in Rust, and how the choice of base GEMM affects Strassen's algorithm in sequential and parallel execution."
 pubDate: 2026-12-21
 tags: [
   "HPC",
@@ -39,7 +39,10 @@ Faer peaks at $N = 4{,}096$, but MKL overtakes it at $N = 8{,}192$. At the
 largest size, MKL sustains **18.84 effective GFLOPS per core**, compared with
 **13.62** for faer.
 
-<!-- Insert Figure 2 from the report: Sequential and parallel performance of MKL dgemm and faer. -->
+<figure class="report-figure">
+  <img src="/assets/plots/mkl_faer_comparison.svg" alt="Figure 2: Sequential and parallel performance of MKL dgemm and faer." loading="lazy" />
+  <figcaption>Figure 2: Comparison between MKL and faer in sequential and parallel execution. MKL dgemm is shown for both the native C++ and the Rust FFI call.</figcaption>
+</figure>
 
 ## What changes with Strassen?
 
@@ -58,7 +61,17 @@ MKL and **75%** over standalone faer. Faer gains more relative to its own
 baseline, but MKL still gives the higher absolute throughput: **26.48** versus
 **23.87 effective GFLOPS per core**.
 
-<!-- Insert Figure 4 from the report: Parallel Strassen with each backend compared with its standalone GEMM. -->
+<figure class="report-figure">
+  <img src="/assets/plots/parallel_grid_plot_dgemm.svg" alt="Figure 4a: Parallel Strassen variants against the MKL dgemm base." loading="lazy" />
+  <figcaption>4a. Parallel Strassen variants against the MKL dgemm base.</figcaption>
+</figure>
+
+<figure class="report-figure">
+  <img src="/assets/plots/parallel_grid_plot_faer.svg" alt="Figure 4b: Parallel Strassen variants against the faer base." loading="lazy" />
+  <figcaption>4b. Parallel Strassen variants against the faer base.</figcaption>
+</figure>
+
+*Figure 4: Parallel performance (normalized per core) of the Strassen variants (DFS, BFS, Hybrid) against each backend's standalone GEMM, across cutoff sizes (top row) and recursion levels (bottom row).*
 
 For a Rust project, faer is worth benchmarking before taking on the linking work
 of MKL. In our tests it was easier to integrate and faster at some intermediate
@@ -66,7 +79,7 @@ sizes, while MKL had the edge on the largest matrices. With Strassen, the
 backend is only part of the decision: when we stop recursing and how we schedule
 the subproblems also affect the result.
 
-[Read the full project report](FULL_REPORT_URL) ·
+[Read the full project report](https://github.com/defending1/fast-matmul/blob/master/report/report.pdf) ·
 [Source code and benchmarks](https://github.com/defending1/fast-matmul)
 
 ## Acknowledgments
