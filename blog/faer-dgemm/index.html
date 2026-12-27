@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en"> <head><!-- Global Metadata --><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/svg+xml" href="/def-logo.svg"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><meta name="generator" content="Astro v5.18.2"><!-- Canonical URL --><link rel="canonical" href="https://defending1.github.io/blog/faer-dgemm/"><!-- Primary Meta Tags --><title>Matrix multiplication in Rust: faer vs. MKL dgemm - Alberto Defendi</title><meta name="title" content="Matrix multiplication in Rust: faer vs. MKL dgemm - Alberto Defendi"><meta name="description" content><!-- Open Graph / Facebook --><meta property="og:type" content="website"><meta property="og:url" content="https://defending1.github.io/blog/faer-dgemm/"><meta property="og:title" content="Matrix multiplication in Rust: faer vs. MKL dgemm - Alberto Defendi"><meta property="og:description" content><meta property="og:image" content="https://defending1.github.io/avatar.svg"><!-- RSS Feed Auto-discovery --><link rel="alternate" type="application/rss+xml" title="Alberto Defendi's Blog" href="/rss.xml"><!-- KaTeX CSS for build-time rendered LaTeX equations (Local, reliable, zero CDN blocking) --><link rel="stylesheet" href="/katex/katex.min.css"><!-- Inline script for zero-FOUC theme hydration (does not block or depend on external bundles) --><script>
+<!DOCTYPE html><html lang="en"> <head><!-- Global Metadata --><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/svg+xml" href="/def-logo.svg"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><meta name="generator" content="Astro v5.18.2"><!-- Canonical URL --><link rel="canonical" href="https://defending1.github.io/blog/faer-dgemm/"><!-- Primary Meta Tags --><title>Matrix multiplication in Rust: faer vs. MKL dgemm - Alberto Defendi</title><meta name="title" content="Matrix multiplication in Rust: faer vs. MKL dgemm - Alberto Defendi"><meta name="description" content="A benchmark of faer's matmul against Intel MKL dgemm in Rust, and how the choice of base GEMM affects Strassen's algorithm in sequential and parallel execution."><!-- Open Graph / Facebook --><meta property="og:type" content="website"><meta property="og:url" content="https://defending1.github.io/blog/faer-dgemm/"><meta property="og:title" content="Matrix multiplication in Rust: faer vs. MKL dgemm - Alberto Defendi"><meta property="og:description" content="A benchmark of faer's matmul against Intel MKL dgemm in Rust, and how the choice of base GEMM affects Strassen's algorithm in sequential and parallel execution."><meta property="og:image" content="https://defending1.github.io/avatar.svg"><!-- RSS Feed Auto-discovery --><link rel="alternate" type="application/rss+xml" title="Alberto Defendi's Blog" href="/rss.xml"><!-- KaTeX CSS for build-time rendered LaTeX equations (Local, reliable, zero CDN blocking) --><link rel="stylesheet" href="/katex/katex.min.css"><!-- Inline script for zero-FOUC theme hydration (does not block or depend on external bundles) --><script>
   (function () {
     try {
       const storedTheme = localStorage.getItem('theme');
@@ -7,7 +7,7 @@
       }
     } catch (e) {}
   })();
-</script><link rel="stylesheet" href="/_astro/_slug_.CyzG-b-e.css"></head> <body> <div class="site-container"> <header class="site-header"> <div class="header-inner"> <a href="/" class="site-title"> <img src="/def-logo.svg" alt="" class="site-logo" width="26" height="26" loading="eager">
+</script><link rel="stylesheet" href="/_astro/_slug_.CA9fsAlQ.css"></head> <body> <div class="site-container"> <header class="site-header"> <div class="header-inner"> <a href="/" class="site-title"> <img src="/def-logo.svg" alt="" class="site-logo" width="26" height="26" loading="eager">
 Alberto Defendi
 </a> <nav class="main-nav" aria-label="Main Navigation"> <a href="/" class>Home</a> <a href="/blog" class="active">Blog</a> <a href="/projects" class>Projects</a> <button id="theme-toggle" class="theme-toggle-btn" type="button" aria-label="Toggle light and dark theme"> <span class="theme-icon" aria-hidden="true">◐</span> <span class="theme-label">Theme</span> </button> <script>
   (function () {
@@ -55,7 +55,10 @@ achieves <strong>21.24 effective GFLOPS per core</strong>, compared with <strong
 Faer peaks at <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>=</mo><mn>4,096</mn></mrow><annotation encoding="application/x-tex">N = 4{,}096</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">N</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">4</span><span class="mord"><span class="mpunct">,</span></span><span class="mord">096</span></span></span></span>, but MKL overtakes it at <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>=</mo><mn>8,192</mn></mrow><annotation encoding="application/x-tex">N = 8{,}192</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">N</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">8</span><span class="mord"><span class="mpunct">,</span></span><span class="mord">192</span></span></span></span>. At the
 largest size, MKL sustains <strong>18.84 effective GFLOPS per core</strong>, compared with
 <strong>13.62</strong> for faer.</p>
-<!-- Insert Figure 2 from the report: Sequential and parallel performance of MKL dgemm and faer. -->
+<figure class="report-figure">
+  <img src="/assets/plots/mkl_faer_comparison.svg" alt="Figure 2: Sequential and parallel performance of MKL dgemm and faer." loading="lazy">
+  <figcaption>Figure 2: Comparison between MKL and faer in sequential and parallel execution. MKL dgemm is shown for both the native C++ and the Rust FFI call.</figcaption>
+</figure>
 <h2 id="what-changes-with-strassen">What changes with Strassen?</h2>
 <p>Strassen replaces eight block multiplications with seven at each recursive step,
 at the expense of more matrix additions. We stop the recursion before the blocks
@@ -70,13 +73,21 @@ breadth-first scheduling, throughput increases by about <strong>41%</strong> ove
 MKL and <strong>75%</strong> over standalone faer. Faer gains more relative to its own
 baseline, but MKL still gives the higher absolute throughput: <strong>26.48</strong> versus
 <strong>23.87 effective GFLOPS per core</strong>.</p>
-<!-- Insert Figure 4 from the report: Parallel Strassen with each backend compared with its standalone GEMM. -->
+<figure class="report-figure">
+  <img src="/assets/plots/parallel_grid_plot_dgemm.svg" alt="Figure 4a: Parallel Strassen variants against the MKL dgemm base." loading="lazy">
+  <figcaption>4a. Parallel Strassen variants against the MKL dgemm base.</figcaption>
+</figure>
+<figure class="report-figure">
+  <img src="/assets/plots/parallel_grid_plot_faer.svg" alt="Figure 4b: Parallel Strassen variants against the faer base." loading="lazy">
+  <figcaption>4b. Parallel Strassen variants against the faer base.</figcaption>
+</figure>
+<p><em>Figure 4: Parallel performance (normalized per core) of the Strassen variants (DFS, BFS, Hybrid) against each backend’s standalone GEMM, across cutoff sizes (top row) and recursion levels (bottom row).</em></p>
 <p>For a Rust project, faer is worth benchmarking before taking on the linking work
 of MKL. In our tests it was easier to integrate and faster at some intermediate
 sizes, while MKL had the edge on the largest matrices. With Strassen, the
 backend is only part of the decision: when we stop recursing and how we schedule
 the subproblems also affect the result.</p>
-<p><a href="FULL_REPORT_URL">Read the full project report</a> ·
+<p><a href="https://github.com/defending1/fast-matmul/blob/master/report/report.pdf">Read the full project report</a> ·
 <a href="https://github.com/defending1/fast-matmul">Source code and benchmarks</a></p>
 <h2 id="acknowledgments">Acknowledgments</h2>
 <p>The computations were carried out during a semester project supervised by
